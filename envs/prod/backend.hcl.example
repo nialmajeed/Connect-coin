@@ -1,0 +1,7 @@
+# Copy to backend.hcl and fill in using the outputs of ../../bootstrap.
+bucket         = "coinco-tfstate-<account-id>"
+key            = "coin-connect/prod/terraform.tfstate"
+region         = "eu-west-2"
+dynamodb_table = "coinco-tfstate-lock"
+encrypt        = true
+kms_key_id     = "<state_kms_key_arn from bootstrap>"

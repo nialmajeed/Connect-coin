@@ -1,0 +1,10 @@
+*.tfstate
+*.tfstate.*
+.terraform/
+terraform.tfvars
+*.auto.tfvars
+*.zip
+.build/
+__pycache__/
+.tools/
+backend.hcl

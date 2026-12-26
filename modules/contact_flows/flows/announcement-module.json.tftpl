@@ -1,0 +1,127 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "get-announcement",
+  "Metadata": {
+    "EntryPointPosition": {
+      "x": 20,
+      "y": 40
+    },
+    "ActionMetadata": {
+      "get-announcement": {
+        "Position": {
+          "x": 180,
+          "y": 40
+        }
+      },
+      "has-announcement": {
+        "Position": {
+          "x": 480,
+          "y": 40
+        }
+      },
+      "play-announcement": {
+        "Position": {
+          "x": 780,
+          "y": 40
+        }
+      },
+      "end": {
+        "Position": {
+          "x": 480,
+          "y": 210
+        }
+      }
+    }
+  },
+  "Actions": [
+    {
+      "Identifier": "get-announcement",
+      "Type": "InvokeLambdaFunction",
+      "Parameters": {
+        "LambdaFunctionARN": "${announcement_reader_arn}",
+        "InvocationTimeLimitSeconds": "5",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {},
+        "ResponseValidation": {
+          "ResponseType": "STRING_MAP"
+        }
+      },
+      "Transitions": {
+        "NextAction": "has-announcement",
+        "Errors": [
+          {
+            "NextAction": "end",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "has-announcement",
+      "Type": "Compare",
+      "Parameters": {
+        "ComparisonValue": "$.External.hasAnnouncement"
+      },
+      "Transitions": {
+        "NextAction": "end",
+        "Errors": [
+          {
+            "NextAction": "end",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ],
+        "Conditions": [
+          {
+            "NextAction": "play-announcement",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "play-announcement",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "$.External.text"
+      },
+      "Transitions": {
+        "NextAction": "end",
+        "Errors": [
+          {
+            "NextAction": "end",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "end",
+      "Type": "EndFlowModuleExecution",
+      "Parameters": {},
+      "Transitions": {}
+    }
+  ],
+  "Settings": {
+    "InputParameters": [],
+    "OutputParameters": [],
+    "Transitions": [
+      {
+        "DisplayName": "Success",
+        "ReferenceName": "Success",
+        "Description": ""
+      },
+      {
+        "DisplayName": "Error",
+        "ReferenceName": "Error",
+        "Description": ""
+      }
+    ]
+  }
+}

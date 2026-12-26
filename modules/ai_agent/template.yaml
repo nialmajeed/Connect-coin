@@ -1,0 +1,241 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Amazon Q in Connect assistant with an S3-backed knowledge base, plus two Lex V2 bots
+  (IVR menu and AI agent). Created with CloudFormation because the Terraform AWS provider
+  has no resources for Q in Connect or Lex bot aliases.
+
+Parameters:
+  NamePrefix:
+    Type: String
+  ConnectInstanceArn:
+    Type: String
+  KnowledgeBaseBucket:
+    Type: String
+  KnowledgeBasePrefix:
+    Type: String
+    Default: knowledge-base/
+  KmsKeyArn:
+    Type: String
+  SyncSchedule:
+    Type: String
+    Default: rate(1 day)
+  FirstExecutionFrom:
+    Type: String
+    Description: ISO 8601 timestamp for the first knowledge base sync.
+
+Resources:
+  # ------------------------------------------------------------ Amazon Q in Connect
+  Assistant:
+    Type: AWS::Wisdom::Assistant
+    Properties:
+      Name: !Sub "${NamePrefix}-assistant"
+      Type: AGENT
+
+  DataIntegration:
+    Type: AWS::AppIntegrations::DataIntegration
+    Properties:
+      Name: !Sub "${NamePrefix}-kb-s3"
+      KmsKey: !Ref KmsKeyArn
+      SourceURI: !Sub "s3://${KnowledgeBaseBucket}/${KnowledgeBasePrefix}"
+      ScheduleConfig:
+        FirstExecutionFrom: !Ref FirstExecutionFrom
+        Object: Documents
+        ScheduleExpression: !Ref SyncSchedule
+
+  KnowledgeBase:
+    Type: AWS::Wisdom::KnowledgeBase
+    Properties:
+      Name: !Sub "${NamePrefix}-knowledge-base"
+      KnowledgeBaseType: EXTERNAL
+      SourceConfiguration:
+        AppIntegrations:
+          AppIntegrationArn: !GetAtt DataIntegration.Arn
+
+  AssistantKnowledgeBase:
+    Type: AWS::Wisdom::AssistantAssociation
+    Properties:
+      AssistantId: !GetAtt Assistant.AssistantId
+      AssociationType: KNOWLEDGE_BASE
+      Association:
+        KnowledgeBaseId: !GetAtt KnowledgeBase.KnowledgeBaseId
+
+  ConnectAssistantAssociation:
+    Type: AWS::Connect::IntegrationAssociation
+    Properties:
+      InstanceId: !Ref ConnectInstanceArn
+      IntegrationType: WISDOM_ASSISTANT
+      IntegrationArn: !GetAtt Assistant.AssistantArn
+
+  ConnectKnowledgeBaseAssociation:
+    Type: AWS::Connect::IntegrationAssociation
+    Properties:
+      InstanceId: !Ref ConnectInstanceArn
+      IntegrationType: WISDOM_KNOWLEDGE_BASE
+      IntegrationArn: !GetAtt KnowledgeBase.KnowledgeBaseArn
+
+  # ---------------------------------------------------------------------- Lex role
+  LexRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${NamePrefix}-lex-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lexv2.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: lex-runtime
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: polly:SynthesizeSpeech
+                Resource: "*"
+              - Effect: Allow
+                Action:
+                  - wisdom:CreateSession
+                  - wisdom:GetSession
+                  - wisdom:QueryAssistant
+                  - wisdom:GetAssistant
+                Resource:
+                  - !GetAtt Assistant.AssistantArn
+                  - !Sub "${Assistant.AssistantArn}/*"
+
+  # ------------------------------------------------------------------ IVR menu bot
+  MenuBot:
+    Type: AWS::Lex::Bot
+    Properties:
+      Name: !Sub "${NamePrefix}-ivr-bot"
+      Description: Routes callers from the main IVR menu.
+      RoleArn: !GetAtt LexRole.Arn
+      DataPrivacy:
+        ChildDirected: false
+      IdleSessionTTLInSeconds: 300
+      AutoBuildBotLocales: true
+      BotLocales:
+        - LocaleId: en_GB
+          NluConfidenceThreshold: 0.5
+          VoiceSettings:
+            VoiceId: Amy
+            Engine: neural
+          Intents:
+            - Name: BookAppointment
+              SampleUtterances:
+                - Utterance: "1"
+                - Utterance: one
+                - Utterance: book an appointment
+                - Utterance: appointment
+                - Utterance: I want to book a valuation
+                - Utterance: make a booking
+            - Name: Inventory
+              SampleUtterances:
+                - Utterance: "2"
+                - Utterance: two
+                - Utterance: inventory
+                - Utterance: what coins do you have in stock
+                - Utterance: prices
+                - Utterance: do you have gold coins
+            - Name: GeneralQuestion
+              SampleUtterances:
+                - Utterance: "3"
+                - Utterance: three
+                - Utterance: general question
+                - Utterance: questions
+                - Utterance: opening hours
+                - Utterance: something else
+            - Name: SpeakToAgent
+              SampleUtterances:
+                - Utterance: "4"
+                - Utterance: four
+                - Utterance: agent
+                - Utterance: speak to someone
+                - Utterance: talk to a person
+                - Utterance: operator
+            - Name: FallbackIntent
+              ParentIntentSignature: AMAZON.FallbackIntent
+
+  MenuBotVersion:
+    Type: AWS::Lex::BotVersion
+    Properties:
+      BotId: !Ref MenuBot
+      BotVersionLocaleSpecification:
+        - LocaleId: en_GB
+          BotVersionLocaleDetails:
+            SourceBotVersion: DRAFT
+
+  MenuBotAlias:
+    Type: AWS::Lex::BotAlias
+    Properties:
+      BotId: !Ref MenuBot
+      BotAliasName: live
+      BotVersion: !GetAtt MenuBotVersion.BotVersion
+      BotAliasLocaleSettings:
+        - LocaleId: en_GB
+          BotAliasLocaleSetting:
+            Enabled: true
+
+  # ------------------------------------------------------------------ AI agent bot
+  AiBot:
+    Type: AWS::Lex::Bot
+    DependsOn:
+      - AssistantKnowledgeBase
+    Properties:
+      Name: !Sub "${NamePrefix}-ai-agent-bot"
+      Description: Answers questions from the knowledge base with Amazon Q in Connect.
+      RoleArn: !GetAtt LexRole.Arn
+      DataPrivacy:
+        ChildDirected: false
+      IdleSessionTTLInSeconds: 300
+      AutoBuildBotLocales: true
+      BotLocales:
+        - LocaleId: en_GB
+          NluConfidenceThreshold: 0.5
+          VoiceSettings:
+            VoiceId: Amy
+            Engine: neural
+          Intents:
+            - Name: SpeakToAgent
+              SampleUtterances:
+                - Utterance: speak to a person
+                - Utterance: talk to someone
+                - Utterance: agent
+                - Utterance: human
+                - Utterance: representative
+                - Utterance: operator
+            - Name: QinConnect
+              ParentIntentSignature: AMAZON.QinConnectIntent
+              QInConnectIntentConfiguration:
+                QInConnectAssistantConfiguration:
+                  AssistantArn: !GetAtt Assistant.AssistantArn
+            - Name: FallbackIntent
+              ParentIntentSignature: AMAZON.FallbackIntent
+
+  AiBotVersion:
+    Type: AWS::Lex::BotVersion
+    Properties:
+      BotId: !Ref AiBot
+      BotVersionLocaleSpecification:
+        - LocaleId: en_GB
+          BotVersionLocaleDetails:
+            SourceBotVersion: DRAFT
+
+  AiBotAlias:
+    Type: AWS::Lex::BotAlias
+    Properties:
+      BotId: !Ref AiBot
+      BotAliasName: live
+      BotVersion: !GetAtt AiBotVersion.BotVersion
+      BotAliasLocaleSettings:
+        - LocaleId: en_GB
+          BotAliasLocaleSetting:
+            Enabled: true
+
+Outputs:
+  AssistantArn:
+    Value: !GetAtt Assistant.AssistantArn
+  MenuBotAliasArn:
+    Value: !GetAtt MenuBotAlias.Arn
+  AiBotAliasArn:
+    Value: !GetAtt AiBotAlias.Arn

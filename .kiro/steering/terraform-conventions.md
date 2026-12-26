@@ -1,0 +1,12 @@
+# Terraform conventions
+- Follow `naming-conventions.md` for every resource name, tag and file.
+- Layout: `bootstrap/` (state backend), `modules/<name>/`, `envs/<env>/` (root configs and tfvars).
+- Pin Terraform and provider versions. Commit `.terraform.lock.hcl`.
+- Every variable has `type` and `description`. Mark sensitive values `sensitive = true`.
+- Default tags through the provider `default_tags` block.
+- No secrets, account IDs or phone numbers hard-coded. Use variables.
+- Run `terraform fmt`, `terraform validate` and `tflint` before finishing a change.
+- Prefer `aws` provider resources. Use `awscc`, CloudFormation or `local-exec` only where `aws` has no support, and comment why.
+- Never run `terraform apply` or `destroy` without the user's explicit request.
+- CI (`.github/workflows/ci.yml`) must stay green: fmt, validate, TFLint, Trivy, tests and the flow template check. Run the same checks locally when possible.
+- Never apply from a laptop to prod. Prod changes go through the deploy workflow and its approval gate.

@@ -1,0 +1,167 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "check-caller",
+  "Metadata": {
+    "EntryPointPosition": {
+      "x": 20,
+      "y": 40
+    },
+    "ActionMetadata": {
+      "check-caller": {
+        "Position": {
+          "x": 180,
+          "y": 40
+        }
+      },
+      "is-blocked": {
+        "Position": {
+          "x": 480,
+          "y": 40
+        }
+      },
+      "mark-blocked": {
+        "Position": {
+          "x": 780,
+          "y": 40
+        }
+      },
+      "play-blocked": {
+        "Position": {
+          "x": 1080,
+          "y": 40
+        }
+      },
+      "hang-up": {
+        "Position": {
+          "x": 1380,
+          "y": 40
+        }
+      },
+      "end": {
+        "Position": {
+          "x": 480,
+          "y": 210
+        }
+      }
+    }
+  },
+  "Actions": [
+    {
+      "Identifier": "check-caller",
+      "Type": "InvokeLambdaFunction",
+      "Parameters": {
+        "LambdaFunctionARN": "${repeat_caller_arn}",
+        "InvocationTimeLimitSeconds": "5",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "phone": "$.CustomerEndpoint.Address"
+        },
+        "ResponseValidation": {
+          "ResponseType": "STRING_MAP"
+        }
+      },
+      "Transitions": {
+        "NextAction": "is-blocked",
+        "Errors": [
+          {
+            "NextAction": "end",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "is-blocked",
+      "Type": "Compare",
+      "Parameters": {
+        "ComparisonValue": "$.External.blocked"
+      },
+      "Transitions": {
+        "NextAction": "end",
+        "Errors": [
+          {
+            "NextAction": "end",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ],
+        "Conditions": [
+          {
+            "NextAction": "mark-blocked",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "mark-blocked",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "Blocked": "true"
+        },
+        "TargetContact": "Current"
+      },
+      "Transitions": {
+        "NextAction": "play-blocked",
+        "Errors": [
+          {
+            "NextAction": "play-blocked",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "play-blocked",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "We have received a lot of calls from this number. Please call back later. Goodbye."
+      },
+      "Transitions": {
+        "NextAction": "hang-up",
+        "Errors": [
+          {
+            "NextAction": "hang-up",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "hang-up",
+      "Type": "DisconnectParticipant",
+      "Parameters": {},
+      "Transitions": {}
+    },
+    {
+      "Identifier": "end",
+      "Type": "EndFlowModuleExecution",
+      "Parameters": {},
+      "Transitions": {}
+    }
+  ],
+  "Settings": {
+    "InputParameters": [],
+    "OutputParameters": [],
+    "Transitions": [
+      {
+        "DisplayName": "Success",
+        "ReferenceName": "Success",
+        "Description": ""
+      },
+      {
+        "DisplayName": "Error",
+        "ReferenceName": "Error",
+        "Description": ""
+      }
+    ]
+  }
+}

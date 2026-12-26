@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars (git-ignored). Never commit real phone numbers.
+escalation_phone_number = "+447000000000"
+owner                  = "your-name"
+cost_centre            = "your-cost-centre"

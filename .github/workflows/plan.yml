@@ -1,0 +1,70 @@
+name: Plan
+
+# Shows what a pull request would change in each environment. Read-only: nothing is applied.
+on:
+  pull_request:
+    paths:
+      - "modules/**"
+      - "envs/**"
+      - ".github/workflows/plan.yml"
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: plan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: Plan ${{ matrix.env }}
+    # Pull requests from forks get no AWS access.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [dev, prod]
+    env:
+      TF_VAR_escalation_phone_number: ${{ secrets.ESCALATION_PHONE_NUMBER }}
+      TF_IN_AUTOMATION: "true"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+          terraform_wrapper: false
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Init
+        working-directory: envs/${{ matrix.env }}
+        run: |
+          terraform init -input=false \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="key=coin-connect/${{ matrix.env }}/terraform.tfstate" \
+            -backend-config="region=${{ vars.AWS_REGION }}" \
+            -backend-config="dynamodb_table=${{ vars.TF_LOCK_TABLE }}" \
+            -backend-config="kms_key_id=${{ vars.TF_STATE_KMS_KEY_ARN }}" \
+            -backend-config="encrypt=true"
+
+      - name: Plan
+        working-directory: envs/${{ matrix.env }}
+        # -lock=false because the plan role is read-only. Apply takes the lock.
+        run: terraform plan -input=false -lock=false -no-color -out=tfplan | tee plan.txt
+
+      - name: Add plan to the job summary
+        if: always()
+        working-directory: envs/${{ matrix.env }}
+        run: |
+          {
+            echo "### Plan: ${{ matrix.env }}"
+            echo '```'
+            tail -c 60000 plan.txt 2>/dev/null || echo "No plan output."
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
