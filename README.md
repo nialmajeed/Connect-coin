@@ -2,6 +2,8 @@
 
 Terraform for an Amazon Connect contact centre for a coin company. Region `eu-west-2` (London).
 
+Design and next steps: `docs/HLD.md`.
+
 Read first: `requirements.md` (what and why), `naming-conventions.md`, `.kiro/steering/` (rules for future changes).
 
 ## What gets built
