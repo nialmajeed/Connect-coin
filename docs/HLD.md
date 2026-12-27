@@ -3,6 +3,7 @@
 > Living document. Update it in the same pull request as any change to the design (see `.kiro/steering/documentation.md`).
 > Last updated: initial version. Status: designed and validated offline, **not yet deployed to AWS**.
 
+Step-by-step instructions to deploy: [`RUNBOOK.md`](RUNBOOK.md).
 Related: [`requirements.md`](../requirements.md) (what was asked), [`naming-conventions.md`](../naming-conventions.md), [`docs/CICD.md`](CICD.md) (pipeline setup), [`README.md`](../README.md).
 
 ## 1. Summary
@@ -142,7 +143,7 @@ Owner = who acts. Tick items off and keep this list current.
 - [ ] Apply `bootstrap` in AWS (CloudShell is fine), with `github_repository=nialmajeed/Connect-coin`. *You*
 - [ ] Create GitHub environments `dev` and `prod` (reviewers on `prod`). *You*
 - [ ] Add repository variables, environment role variables and the `ESCALATION_PHONE_NUMBER` secret (see `docs/CICD.md`). *You*
-- [ ] Commit provider lock files (`.terraform.lock.hcl`) for `envs/dev` and `envs/prod`. *You or Kiro*
+- [ ] Commit provider lock files (`.terraform.lock.hcl`) for `envs/dev` and `envs/prod`. Recommended, can wait until after the first deploy. *You*
 - [ ] Merge PR #1, watch the dev apply, and send any errors back. *You, then Kiro fixes*
 - [ ] Approve the prod deployment once dev is healthy. *You*
 
@@ -167,3 +168,4 @@ Owner = who acts. Tick items off and keep this list current.
 | Date | Change |
 |---|---|
 | Initial | Design, Terraform, flows, data pipeline, CI/CD and this document created |
+| Runbook | Added `docs/RUNBOOK.md` with detailed deployment and test steps. Lock files marked as recommended, not required |
