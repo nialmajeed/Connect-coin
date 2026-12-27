@@ -34,7 +34,7 @@ jobs:
     env:
       TF_VAR_escalation_phone_number: ${{ secrets.ESCALATION_PHONE_NUMBER }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: hashicorp/setup-terraform@v3
         with:
@@ -80,7 +80,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: dev
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: hashicorp/setup-terraform@v3
         with:
@@ -119,7 +119,7 @@ jobs:
     # Configure required reviewers on this environment in GitHub settings. The job waits for approval.
     environment: prod
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: hashicorp/setup-terraform@v3
         with:
