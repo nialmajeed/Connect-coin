@@ -1,0 +1,823 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "set-voice",
+  "Metadata": {
+    "EntryPointPosition": {
+      "x": 20,
+      "y": 40
+    },
+    "ActionMetadata": {
+      "set-voice": {
+        "Position": {
+          "x": 180,
+          "y": 40
+        }
+      },
+      "set-logging": {
+        "Position": {
+          "x": 480,
+          "y": 40
+        }
+      },
+      "set-recording": {
+        "Position": {
+          "x": 780,
+          "y": 40
+        }
+      },
+      "set-language": {
+        "Position": {
+          "x": 1080,
+          "y": 40
+        }
+      },
+      "init-attributes": {
+        "Position": {
+          "x": 1380,
+          "y": 40
+        }
+      },
+      "run-announcement": {
+        "Position": {
+          "x": 1680,
+          "y": 40
+        }
+      },
+      "run-repeat-caller": {
+        "Position": {
+          "x": 1980,
+          "y": 40
+        }
+      },
+      "check-hours": {
+        "Position": {
+          "x": 2280,
+          "y": 40
+        }
+      },
+      "in-hours-true": {
+        "Position": {
+          "x": 2580,
+          "y": 40
+        }
+      },
+      "in-hours-false": {
+        "Position": {
+          "x": 2580,
+          "y": 210
+        }
+      },
+      "menu": {
+        "Position": {
+          "x": 2880,
+          "y": 40
+        }
+      },
+      "msg-menu-fallback": {
+        "Position": {
+          "x": 3180,
+          "y": 40
+        }
+      },
+      "intent-appointment": {
+        "Position": {
+          "x": 3180,
+          "y": 210
+        }
+      },
+      "intent-inventory": {
+        "Position": {
+          "x": 3180,
+          "y": 380
+        }
+      },
+      "intent-faq": {
+        "Position": {
+          "x": 3180,
+          "y": 550
+        }
+      },
+      "intent-agent": {
+        "Position": {
+          "x": 3180,
+          "y": 720
+        }
+      },
+      "ai-agent": {
+        "Position": {
+          "x": 3480,
+          "y": 40
+        }
+      },
+      "ai-resolved": {
+        "Position": {
+          "x": 3780,
+          "y": 40
+        }
+      },
+      "msg-goodbye": {
+        "Position": {
+          "x": 4080,
+          "y": 40
+        }
+      },
+      "handoff-hours-check": {
+        "Position": {
+          "x": 3780,
+          "y": 210
+        }
+      },
+      "agent-hours-check": {
+        "Position": {
+          "x": 3480,
+          "y": 210
+        }
+      },
+      "msg-no-escalation": {
+        "Position": {
+          "x": 4080,
+          "y": 210
+        }
+      },
+      "msg-agent-closed": {
+        "Position": {
+          "x": 3780,
+          "y": 380
+        }
+      },
+      "escalate": {
+        "Position": {
+          "x": 3780,
+          "y": 550
+        }
+      },
+      "msg-escalate": {
+        "Position": {
+          "x": 4080,
+          "y": 380
+        }
+      },
+      "transfer-to-phone": {
+        "Position": {
+          "x": 4380,
+          "y": 40
+        }
+      },
+      "msg-transfer-failed": {
+        "Position": {
+          "x": 4680,
+          "y": 40
+        }
+      },
+      "msg-error": {
+        "Position": {
+          "x": 3180,
+          "y": 890
+        }
+      },
+      "hang-up": {
+        "Position": {
+          "x": 3480,
+          "y": 380
+        }
+      }
+    }
+  },
+  "Actions": [
+    {
+      "Identifier": "set-voice",
+      "Type": "UpdateContactTextToSpeechVoice",
+      "Parameters": {
+        "TextToSpeechVoice": "Amy",
+        "TextToSpeechEngine": "Neural",
+        "TextToSpeechStyle": "None"
+      },
+      "Transitions": {
+        "NextAction": "set-logging",
+        "Errors": [
+          {
+            "NextAction": "set-logging",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "set-logging",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Parameters": {
+        "FlowLoggingBehavior": "Enabled"
+      },
+      "Transitions": {
+        "NextAction": "set-recording",
+        "Errors": [],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "set-recording",
+      "Type": "UpdateContactRecordingBehavior",
+      "Parameters": {
+        "RecordingBehavior": {
+          "RecordedParticipants": [
+            "Agent",
+            "Customer"
+          ]
+        },
+        "AnalyticsBehavior": {
+          "Enabled": "True",
+          "AnalyticsLanguage": "en-GB",
+          "ChannelConfiguration": {
+            "Voice": {
+              "AnalyticsModes": [
+                "PostContact"
+              ]
+            }
+          },
+          "SentimentConfiguration": {
+            "Enabled": "True"
+          }
+        }
+      },
+      "Transitions": {
+        "NextAction": "set-language",
+        "Errors": [],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "set-language",
+      "Type": "UpdateContactData",
+      "Parameters": {
+        "LanguageCode": "en-GB"
+      },
+      "Transitions": {
+        "NextAction": "init-attributes",
+        "Errors": [
+          {
+            "NextAction": "init-attributes",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "init-attributes",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "Intent": "unknown",
+          "InHours": "false",
+          "Escalated": "false",
+          "AiResolved": "false",
+          "Blocked": "false"
+        },
+        "TargetContact": "Current"
+      },
+      "Transitions": {
+        "NextAction": "run-announcement",
+        "Errors": [
+          {
+            "NextAction": "run-announcement",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "run-announcement",
+      "Type": "InvokeFlowModule",
+      "Parameters": {
+        "FlowModuleId": "${announcement_module_id}"
+      },
+      "Transitions": {
+        "NextAction": "run-repeat-caller",
+        "Errors": [
+          {
+            "NextAction": "run-repeat-caller",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "run-repeat-caller",
+      "Type": "InvokeFlowModule",
+      "Parameters": {
+        "FlowModuleId": "${repeat_caller_module_id}"
+      },
+      "Transitions": {
+        "NextAction": "check-hours",
+        "Errors": [
+          {
+            "NextAction": "check-hours",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "check-hours",
+      "Type": "CheckHoursOfOperation",
+      "Parameters": {
+        "HoursOfOperationId": "${hours_of_operation_id}"
+      },
+      "Transitions": {
+        "NextAction": "in-hours-false",
+        "Errors": [
+          {
+            "NextAction": "in-hours-false",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ],
+        "Conditions": [
+          {
+            "NextAction": "in-hours-true",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "True"
+              ]
+            }
+          },
+          {
+            "NextAction": "in-hours-false",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "False"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "in-hours-true",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "InHours": "true"
+        },
+        "TargetContact": "Current"
+      },
+      "Transitions": {
+        "NextAction": "menu",
+        "Errors": [
+          {
+            "NextAction": "menu",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "in-hours-false",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "InHours": "false"
+        },
+        "TargetContact": "Current"
+      },
+      "Transitions": {
+        "NextAction": "menu",
+        "Errors": [
+          {
+            "NextAction": "menu",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "menu",
+      "Type": "ConnectParticipantWithLexBot",
+      "Parameters": {
+        "Text": "Welcome to the coin company. For an appointment, press 1 or say appointment. For stock and prices, press 2 or say inventory. For general questions, press 3 or say questions. To speak to someone, press 4 or say agent.",
+        "LexV2Bot": {
+          "AliasArn": "${menu_bot_alias_arn}"
+        }
+      },
+      "Transitions": {
+        "NextAction": "msg-menu-fallback",
+        "Errors": [
+          {
+            "NextAction": "msg-error",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": [
+          {
+            "NextAction": "intent-appointment",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "BookAppointment"
+              ]
+            }
+          },
+          {
+            "NextAction": "intent-inventory",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "Inventory"
+              ]
+            }
+          },
+          {
+            "NextAction": "intent-faq",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "GeneralQuestion"
+              ]
+            }
+          },
+          {
+            "NextAction": "intent-agent",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "SpeakToAgent"
+              ]
+            }
+          },
+          {
+            "NextAction": "msg-menu-fallback",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "FallbackIntent"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "msg-menu-fallback",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "Sorry, I didn't catch that. I'll connect you to our virtual assistant."
+      },
+      "Transitions": {
+        "NextAction": "intent-faq",
+        "Errors": [
+          {
+            "NextAction": "intent-faq",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "intent-appointment",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "Intent": "appointment"
+        },
+        "TargetContact": "Current"
+      },
+      "Transitions": {
+        "NextAction": "ai-agent",
+        "Errors": [
+          {
+            "NextAction": "ai-agent",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "intent-inventory",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "Intent": "inventory"
+        },
+        "TargetContact": "Current"
+      },
+      "Transitions": {
+        "NextAction": "ai-agent",
+        "Errors": [
+          {
+            "NextAction": "ai-agent",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "intent-faq",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "Intent": "faq"
+        },
+        "TargetContact": "Current"
+      },
+      "Transitions": {
+        "NextAction": "ai-agent",
+        "Errors": [
+          {
+            "NextAction": "ai-agent",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "intent-agent",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "Intent": "speak_to_agent"
+        },
+        "TargetContact": "Current"
+      },
+      "Transitions": {
+        "NextAction": "agent-hours-check",
+        "Errors": [
+          {
+            "NextAction": "agent-hours-check",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "ai-agent",
+      "Type": "ConnectParticipantWithLexBot",
+      "Parameters": {
+        "Text": "You're through to our virtual assistant. How can I help you today?",
+        "LexV2Bot": {
+          "AliasArn": "${ai_bot_alias_arn}"
+        }
+      },
+      "Transitions": {
+        "NextAction": "ai-resolved",
+        "Errors": [
+          {
+            "NextAction": "handoff-hours-check",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": [
+          {
+            "NextAction": "handoff-hours-check",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "SpeakToAgent"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "ai-resolved",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "AiResolved": "true"
+        },
+        "TargetContact": "Current"
+      },
+      "Transitions": {
+        "NextAction": "msg-goodbye",
+        "Errors": [
+          {
+            "NextAction": "msg-goodbye",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "msg-goodbye",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "Thank you for calling. Goodbye."
+      },
+      "Transitions": {
+        "NextAction": "hang-up",
+        "Errors": [
+          {
+            "NextAction": "hang-up",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "handoff-hours-check",
+      "Type": "Compare",
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.InHours"
+      },
+      "Transitions": {
+        "NextAction": "msg-no-escalation",
+        "Errors": [
+          {
+            "NextAction": "msg-no-escalation",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ],
+        "Conditions": [
+          {
+            "NextAction": "escalate",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "agent-hours-check",
+      "Type": "Compare",
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.InHours"
+      },
+      "Transitions": {
+        "NextAction": "msg-agent-closed",
+        "Errors": [
+          {
+            "NextAction": "msg-agent-closed",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ],
+        "Conditions": [
+          {
+            "NextAction": "escalate",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "msg-no-escalation",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "Our team is not available right now. Our opening hours are Monday to Friday, 8 am to 5 pm. Please call back then. Goodbye."
+      },
+      "Transitions": {
+        "NextAction": "hang-up",
+        "Errors": [
+          {
+            "NextAction": "hang-up",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "msg-agent-closed",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "Our team is not available right now. Our opening hours are Monday to Friday, 8 am to 5 pm. Please call back then. Goodbye."
+      },
+      "Transitions": {
+        "NextAction": "hang-up",
+        "Errors": [
+          {
+            "NextAction": "hang-up",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "escalate",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "Escalated": "true"
+        },
+        "TargetContact": "Current"
+      },
+      "Transitions": {
+        "NextAction": "msg-escalate",
+        "Errors": [
+          {
+            "NextAction": "msg-escalate",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "msg-escalate",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "Please hold while I transfer you to a member of our team."
+      },
+      "Transitions": {
+        "NextAction": "transfer-to-phone",
+        "Errors": [
+          {
+            "NextAction": "transfer-to-phone",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "transfer-to-phone",
+      "Type": "TransferParticipantToThirdParty",
+      "Parameters": {
+        "ThirdPartyPhoneNumber": "${escalation_phone_number}",
+        "ThirdPartyConnectionTimeLimitSeconds": "30",
+        "ContinueFlowExecution": "False"
+      },
+      "Transitions": {
+        "NextAction": "hang-up",
+        "Errors": [
+          {
+            "NextAction": "msg-transfer-failed",
+            "ErrorType": "ConnectionTimeLimitExceeded"
+          },
+          {
+            "NextAction": "msg-transfer-failed",
+            "ErrorType": "NoMatchingError"
+          },
+          {
+            "NextAction": "msg-transfer-failed",
+            "ErrorType": "CallFailed"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "msg-transfer-failed",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "Sorry, we couldn't connect you. Please try again later. Goodbye."
+      },
+      "Transitions": {
+        "NextAction": "hang-up",
+        "Errors": [
+          {
+            "NextAction": "hang-up",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "msg-error",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "Sorry, something went wrong. Please try again later. Goodbye."
+      },
+      "Transitions": {
+        "NextAction": "hang-up",
+        "Errors": [
+          {
+            "NextAction": "hang-up",
+            "ErrorType": "NoMatchingError"
+          }
+        ],
+        "Conditions": []
+      }
+    },
+    {
+      "Identifier": "hang-up",
+      "Type": "DisconnectParticipant",
+      "Parameters": {},
+      "Transitions": {}
+    }
+  ]
+}
